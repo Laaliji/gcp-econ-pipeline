@@ -12,28 +12,6 @@ Démontrer une maîtrise de bout en bout d'un cycle de Data Engineering en envir
 ingestion automatisée, transformation gouvernée, infrastructure reproductible, déploiement
 continu, sécurité par principe du moindre privilège, et supervision.
 
-## 2. Architecture
-
-\`\`\`
-World Bank API ─┐
-                 ├─> Cloud Run (job d'ingestion Python) ─> GCS (bronze, JSON brut)
-data.gov.ma CSV ─┘                                              │
-                                                                 ▼
-                                                    BigQuery (staging externe / load)
-                                                                 │
-                                                        dbt run (staging -> marts)
-                                                                 │
-                                                                 ▼
-                                                     BigQuery (tables analytiques)
-                                                                 │
-                                                                 ▼
-                                                      Looker Studio (dashboard)
-
-Cloud Scheduler ──(HTTP + OIDC)──> déclenche Cloud Run chaque semaine
-GitHub Actions ──> CI (lint + tests dbt) sur chaque PR
-               ──> CD (build image, push Artifact Registry, terraform apply) sur merge main
-Cloud Monitoring/Logging ──> logs d'exécution + alerte en cas d'échec du job
-\`\`\`
 
 ## 3. Sources de données
 
@@ -58,9 +36,6 @@ Pays retenus : `MAR`, `DZA`, `TUN`, `EGY`.
 ### data.gov.ma / HCP
 Fichiers CSV déposés manuellement dans la même couche bronze, pour enrichir les données nationales.
 
-## 4. Structure du repo
-
-(voir arborescence donnée précédemment dans la conversation)
 
 ## 5. Détail des composants GCP
 
