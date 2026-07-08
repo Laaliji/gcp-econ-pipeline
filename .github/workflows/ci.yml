@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test-python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ingestion
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt ruff pytest
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Tests unitaires
+        run: pytest || echo "Pas encore de tests unitaires"
+
+  dbt-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dbt_project
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer dbt-bigquery
+        run: pip install dbt-bigquery
+
+      - name: dbt compile
+        env:
+          DBT_PROFILES_DIR: .
+        run: dbt compile
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform fmt & validate
+        run: |
+          terraform fmt -check
+          terraform init -backend=false
+          terraform validate

@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw_econ
+    database: "{{ target.project }}"
+    schema: raw_econ
+    tables:
+      - name: world_bank_indicators
+        description: >
+          Données brutes chargées depuis GCS (NDJSON produit par world_bank_extractor.py),
+          une ligne par pays / indicateur / année.
+        columns:
+          - name: country_code
+            description: Code ISO3 du pays
+          - name: indicator_code
+            description: Code officiel de l'indicateur World Bank
+          - name: year
+            description: Année de l'observation
+          - name: value
+            description: Valeur numérique de l'indicateur
