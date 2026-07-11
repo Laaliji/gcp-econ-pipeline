@@ -4,12 +4,13 @@ sources:
   - name: raw_econ
     database: "{{ target.project }}"
     schema: raw_econ
-    # Freshness check: alerte si aucune donnée ingérée depuis plus de 8j,
-    # erreur critique après 15j (pipeline hebdomadaire, tolérance x2).
-    freshness:
-      warn_after: {count: 8, period: day}
-      error_after: {count: 15, period: day}
-    loaded_at_field: extracted_at
+    config:
+      # Freshness check: alerte si aucune donnée ingérée depuis plus de 8j,
+      # erreur critique après 15j (pipeline hebdomadaire, tolérance x2).
+      freshness:
+        warn_after: {count: 8, period: day}
+        error_after: {count: 15, period: day}
+      loaded_at_field: extracted_at
 
     tables:
       - name: world_bank_indicators
@@ -22,7 +23,8 @@ sources:
             tests:
               - not_null
               - accepted_values:
-                  values: ['MAR', 'DZA', 'TUN', 'EGY']
+                  arguments:
+                    values: ['MAR', 'DZA', 'TUN', 'EGY']
 
           - name: country_name
             description: "Nom complet du pays (en anglais, tel que retourné par l'API World Bank)"

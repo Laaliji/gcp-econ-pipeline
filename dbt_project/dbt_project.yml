@@ -10,7 +10,7 @@ models:
   econ_pipeline:
     staging:
       +materialized: view
-      +schema: staging
+      +schema: analytics_econ
     marts:
       +materialized: table
       +schema: analytics_econ
