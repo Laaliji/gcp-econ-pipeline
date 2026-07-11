@@ -52,10 +52,13 @@ jobs:
 
       - name: Terraform init & apply
         run: |
-          terraform init
+          terraform init \
+            -backend-config="bucket=${{ secrets.TFSTATE_BUCKET }}" \
+            -backend-config="prefix=econ-pipeline/state"
           terraform apply -auto-approve \
             -var="project_id=${{ secrets.GCP_PROJECT_ID }}" \
-            -var="container_image=$IMAGE:${{ github.sha }}"
+            -var="container_image=$IMAGE:${{ github.sha }}" \
+            -var="alert_email=${{ secrets.ALERT_EMAIL }}"
 
   dbt-run:
     needs: terraform-apply
@@ -76,6 +79,8 @@ jobs:
       - name: dbt run & test
         env:
           DBT_PROFILES_DIR: .
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
         run: |
+          dbt source freshness
           dbt run
           dbt test

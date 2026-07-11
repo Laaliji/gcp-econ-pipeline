@@ -25,3 +25,8 @@ variable "scheduler_cron" {
   type        = string
   default     = "0 6 * * 1" # tous les lundis à 6h
 }
+
+variable "alert_email" {
+  description = "Adresse email qui reçoit les alertes Cloud Monitoring en cas d'échec du pipeline"
+  type        = string
+}

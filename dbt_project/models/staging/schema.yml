@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_world_bank_indicators
+    description: >
+      Vue de staging : nettoyage et typage des données brutes World Bank.
+      Filtre les valeurs nulles et restreint les années à 2000–2024.
+    config:
+      materialized: view
+    columns:
+      - name: country_code
+        description: "Code ISO 3166-1 alpha-3 du pays"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['MAR', 'DZA', 'TUN', 'EGY']
+
+      - name: country_name
+        description: "Nom complet du pays"
+        tests:
+          - not_null
+
+      - name: indicator_code
+        description: "Code officiel World Bank (ex: NY.GDP.MKTP.CD)"
+        tests:
+          - not_null
+
+      - name: indicator_name
+        description: "Nom court de l'indicateur (ex: gdp_current_usd)"
+
+      - name: year
+        description: "Année de l'observation, castée en INT64"
+        tests:
+          - not_null
+
+      - name: value
+        description: "Valeur numérique de l'indicateur, castée en FLOAT64 — jamais nulle ici"
+        tests:
+          - not_null
+
+      - name: extracted_at
+        description: "Timestamp UTC de l'extraction depuis l'API World Bank"
+        tests:
+          - not_null
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - country_code
+            - indicator_code
+            - year

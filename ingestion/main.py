@@ -25,9 +25,9 @@ def health() -> dict[str, str]:
 
 @app.post("/run")
 def trigger_ingestion() -> dict:
-    logger.info("Déclenchement de l'extraction sur le bucket %s", BUCKET_NAME)
+    logger.info("Déclenchement de l'extraction directe vers BigQuery")
     try:
-        result = run_extraction(BUCKET_NAME)
+        result = run_extraction()
     except Exception as exc:  # noqa: BLE001
         logger.exception("Échec de l'extraction")
         raise HTTPException(status_code=500, detail=str(exc)) from exc

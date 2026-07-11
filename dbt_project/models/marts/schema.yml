@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: mart_country_indicators
+    description: >
+      Table analytique pivot : un pays / une année par ligne, un indicateur par colonne.
+      Prête à être connectée directement à un dashboard Looker Studio.
+    config:
+      materialized: table
+    columns:
+      - name: country_code
+        description: "Code ISO 3166-1 alpha-3 du pays (ex: MAR, DZA)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['MAR', 'DZA', 'TUN', 'EGY']
+
+      - name: country_name
+        description: "Nom complet du pays en anglais"
+        tests:
+          - not_null
+
+      - name: year
+        description: "Année de l'observation (2000–2024)"
+        tests:
+          - not_null
+
+      - name: gdp_current_usd
+        description: "PIB en US$ courants (NY.GDP.MKTP.CD)"
+
+      - name: gdp_growth_pct
+        description: "Croissance annuelle du PIB en % (NY.GDP.MKTP.KD.ZG)"
+
+      - name: inflation_pct
+        description: "Inflation, prix à la consommation en % (FP.CPI.TOTL.ZG)"
+
+      - name: unemployment_pct
+        description: "Taux de chômage, % population active (SL.UEM.TOTL.ZS)"
+
+      - name: population_total
+        description: "Population totale (SP.POP.TOTL)"
+
+      - name: population_growth_pct
+        description: "Croissance démographique annuelle en % (SP.POP.GROW)"
+
+      - name: trade_pct_gdp
+        description: "Commerce extérieur en % du PIB (NE.TRD.GNFS.ZS)"
+
+      - name: literacy_rate_pct
+        description: "Taux d'alphabétisation des adultes en % (SE.ADT.LITR.ZS)"
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - country_code
+            - year

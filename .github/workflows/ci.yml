@@ -24,7 +24,7 @@ jobs:
         run: ruff check .
 
       - name: Tests unitaires
-        run: pytest || echo "Pas encore de tests unitaires"
+        run: pytest
 
   dbt-check:
     runs-on: ubuntu-latest
@@ -44,7 +44,15 @@ jobs:
       - name: dbt compile
         env:
           DBT_PROFILES_DIR: .
+          GCP_PROJECT_ID: dry-run
         run: dbt compile
+
+      - name: dbt test (sans connexion BigQuery — compile uniquement)
+        env:
+          DBT_PROFILES_DIR: .
+          GCP_PROJECT_ID: dry-run
+        # dbt parse valide la syntaxe YAML des tests sans connexion réseau
+        run: dbt parse
 
   terraform-validate:
     runs-on: ubuntu-latest

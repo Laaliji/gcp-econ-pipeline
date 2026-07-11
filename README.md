@@ -83,5 +83,36 @@ Fichiers CSV déposés manuellement dans la même couche bronze, pour enrichir l
 ## 7. CI/CD
 
 - **ci.yml** : lint Python, tests unitaires, dbt compile/test, terraform validate.
-- **cd.yml** : build/push image, terraform apply, dbt run en prod.
+- **cd.yml** : build/push image, terraform apply (avec remote state GCS), dbt run en prod.
+
+### GitHub Secrets requis
+
+| Secret | Description |
+|--------|-------------|
+| `GCP_PROJECT_ID` | ID du projet GCP (ex: `my-project-123456`) |
+| `WIF_PROVIDER` | Workload Identity Federation provider (ex: `projects/123/locations/global/workloadIdentityPools/...`) |
+| `WIF_SERVICE_ACCOUNT` | Email du service account utilisé par GitHub Actions |
+| `TFSTATE_BUCKET` | Nom du bucket GCS qui stocke le state Terraform (voir bootstrap ci-dessous) |
+
+### Bootstrap du bucket Terraform state
+
+À effectuer **une seule fois** avant le premier `terraform init` :
+
+```bash
+gsutil mb -l europe-west1 gs://YOUR_TFSTATE_BUCKET
+gsutil versioning set on gs://YOUR_TFSTATE_BUCKET
+```
+
+Puis renseignez `TFSTATE_BUCKET = YOUR_TFSTATE_BUCKET` dans les secrets GitHub.
+
+### Configuration locale
+
+```bash
+cp terraform/terraform.tfvars.example terraform/terraform.tfvars
+# Éditez terraform.tfvars avec vos valeurs
+terraform -chdir=terraform init \
+  -backend-config="bucket=YOUR_TFSTATE_BUCKET" \
+  -backend-config="prefix=econ-pipeline/state"
+terraform -chdir=terraform apply
+```
 

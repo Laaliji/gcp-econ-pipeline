@@ -4,17 +4,50 @@ sources:
   - name: raw_econ
     database: "{{ target.project }}"
     schema: raw_econ
+    # Freshness check: alerte si aucune donnée ingérée depuis plus de 8j,
+    # erreur critique après 15j (pipeline hebdomadaire, tolérance x2).
+    freshness:
+      warn_after: {count: 8, period: day}
+      error_after: {count: 15, period: day}
+    loaded_at_field: extracted_at
+
     tables:
       - name: world_bank_indicators
         description: >
           Données brutes chargées depuis GCS (NDJSON produit par world_bank_extractor.py),
-          une ligne par pays / indicateur / année.
+          une ligne par pays / indicateur / année. Chargement hebdomadaire via Cloud Run.
         columns:
           - name: country_code
-            description: Code ISO3 du pays
+            description: "Code ISO 3166-1 alpha-3 du pays (ex: MAR, DZA, TUN, EGY)"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['MAR', 'DZA', 'TUN', 'EGY']
+
+          - name: country_name
+            description: "Nom complet du pays (en anglais, tel que retourné par l'API World Bank)"
+            tests:
+              - not_null
+
           - name: indicator_code
-            description: Code officiel de l'indicateur World Bank
+            description: "Code officiel de l'indicateur World Bank (ex: NY.GDP.MKTP.CD)"
+            tests:
+              - not_null
+
+          - name: indicator_name
+            description: "Nom court de l'indicateur (ex: gdp_current_usd)"
+
           - name: year
-            description: Année de l'observation
+            description: "Année de l'observation (entre 2000 et 2024)"
+            tests:
+              - not_null
+
           - name: value
-            description: Valeur numérique de l'indicateur
+            description: "Valeur numérique de l'indicateur (toujours non-nulle après filtrage)"
+            tests:
+              - not_null
+
+          - name: extracted_at
+            description: "Timestamp UTC de l'extraction (utilisé pour le freshness check)"
+            tests:
+              - not_null

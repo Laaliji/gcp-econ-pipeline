@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+# Pytest discovers tests under tests/
+testpaths = ["tests"]
+
+# Add the ingestion root to sys.path so `from world_bank_extractor import ...` works
+pythonpath = ["."]
+
+# Show short tracebacks for cleaner output
+addopts = "-v --tb=short"

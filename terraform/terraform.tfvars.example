@@ -1,0 +1,22 @@
+# Copiez ce fichier en terraform.tfvars et remplissez les valeurs.
+# Ne commitez JAMAIS terraform.tfvars (il est dans .gitignore).
+
+# ID de votre projet GCP (ex: "my-gcp-project-123456")
+project_id = "YOUR_GCP_PROJECT_ID"
+
+# Région GCP (défaut: europe-west1)
+region = "europe-west1"
+
+# Nom de base du bucket GCS pour les données brutes (le projet sera ajouté en suffixe)
+raw_bucket_name = "econ-pipeline-raw"
+
+# Image Docker complète dans Artifact Registry
+# (sera remplie automatiquement par le CD lors du premier déploiement)
+container_image = "europe-west1-docker.pkg.dev/YOUR_GCP_PROJECT_ID/econ-pipeline/ingestion:latest"
+
+# Fréquence du job Cloud Scheduler (format cron, heure Casablanca)
+# Défaut: tous les lundis à 6h00
+scheduler_cron = "0 6 * * 1"
+
+# Adresse email qui recevra les alertes Cloud Monitoring en cas d'échec du pipeline
+alert_email = "your-email@example.com"
